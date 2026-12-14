@@ -39,6 +39,10 @@ export function mountDeck() {
   let height = window.innerHeight;
   let lastY = window.scrollY;
   const touch = window.matchMedia("(pointer: coarse)");
+  const nativeScroll =
+    touch.matches &&
+    CSS.supports("animation-timeline: scroll(root block)") &&
+    CSS.supports("animation-range: 0px 1px");
 
   // Desktop window resizing should preserve the reader's place. On touch
   // screens a collapsing browser toolbar must not interrupt a swipe.
@@ -56,7 +60,7 @@ export function mountDeck() {
     for (let i = cards.length - 1; i >= 0; i--) {
       const card = cards[i];
       const offset = clamp(y - card.start, card.travel);
-      if (offset !== card.offset) {
+      if (!nativeScroll && offset !== card.offset) {
         card.content.style.transform = offset
           ? `translate3d(0,${-offset}px,0)`
           : "";
@@ -125,6 +129,18 @@ export function mountDeck() {
       card.spacer.style.height = card.travel + "px";
     });
     for (const card of cards) card.start = card.anchor.offsetTop;
+    // Let touch scrolling move the artwork on the browser's scroll timeline.
+    // Only the range changes on layout, so a busy main thread can't stall it.
+    if (nativeScroll) {
+      for (const { content, start, travel } of cards) {
+        content.classList.toggle("scroll-linked", travel > 0);
+        content.style.setProperty("--travel", travel + "px");
+        content.style.setProperty(
+          "animation-range",
+          `${start}px ${start + travel}px`,
+        );
+      }
+    }
     if (restore) window.scrollTo({ top: restore(), behavior: "instant" });
     render();
   }
@@ -188,6 +204,9 @@ export function mountDeck() {
       panel.style.removeProperty("--backing-scale");
       content.style.removeProperty("transform");
       content.style.removeProperty("opacity");
+      content.classList.remove("scroll-linked");
+      content.style.removeProperty("--travel");
+      content.style.removeProperty("animation-range");
     }
   }
 

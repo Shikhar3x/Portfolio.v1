@@ -436,6 +436,14 @@ footer {
 .card-travel {
   display: block;
 }
+@keyframes read-card {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, calc(-1 * var(--travel)), 0);
+  }
+}
 :where(html[data-stack="active"]) {
   main {
     --lip: clamp(12px, 3.4svh, 36px);
@@ -472,6 +480,10 @@ footer {
   .card-content {
     min-height: 100%;
   }
+  .card-content.scroll-linked {
+    animation: read-card auto linear both;
+    animation-timeline: scroll(root block);
+  }
   section:not(.top) .card-content {
     /* The exposed edge of the incoming card should be solid color. */
     padding-top: max(
@@ -480,7 +492,9 @@ footer {
     );
   }
   section:not(.contact) .card-content {
-    padding-bottom: max(var(--gutter), calc(var(--peek) + 18px));
+    padding-bottom: calc(
+      max(var(--gutter), var(--peek) + 18px) + var(--toolbar-space, 0px)
+    );
   }
   section.work .card-content {
     padding-top: calc(var(--peek) + var(--edge) + 2px);
@@ -488,6 +502,18 @@ footer {
   section.top .card-content {
     padding-top: max(var(--lip), clamp(18px, 2.1vw, 60px));
     padding-bottom: calc(var(--peek) + clamp(18px, 2.1vw, 60px));
+  }
+  @media (pointer: coarse) {
+    /* The browser toolbar must not move the start of the project list. */
+    main > :is(.top, .about) {
+      height: calc(100svh - var(--edge) - var(--seat));
+    }
+    /* Fill the revealed area without changing the scroll distance or
+       moving the last project when the toolbar returns. */
+    section.work {
+      --toolbar-space: calc(100dvh - 100svh);
+      margin-bottom: calc(-1 * var(--toolbar-space));
+    }
   }
 }
 /* About keeps clear of the exposed Work edge, even in short windows. */

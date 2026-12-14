@@ -111,6 +111,52 @@ test("deep links reach the start of each card after hydration and resizing", asy
   }
 });
 
+test("mobile browser controls do not shift a project mid-swipe", async (t) => {
+  const page = await open(t, "/#work", {
+    viewport: { width: 390, height: 775 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "no-preference",
+  });
+  const client = await page.context().newCDPSession(page);
+  await atAnchor(page, "work");
+  const read = () =>
+    page.locator("section.work").evaluate(async (card) => {
+      await new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      );
+      return {
+        start: card.previousElementSibling.offsetTop,
+        travel: card.nextElementSibling.offsetHeight,
+        row: card
+          .querySelector("article:nth-of-type(2)")
+          .getBoundingClientRect().top,
+        contact: document.getElementById("contact").offsetTop,
+      };
+    });
+  const initial = await read();
+  const distance = Math.round(initial.travel / 2);
+  assert.ok(distance > 0);
+  await page.evaluate((y) => scrollBy(0, y), distance);
+  const middle = await read();
+  assert.ok(Math.abs(initial.row - middle.row - distance) < 1);
+
+  // Keep 100svh fixed while 100dvh grows and shrinks with the browser UI.
+  for (const difference of [69, 0]) {
+    await page.setViewportSize({ width: 390, height: 775 + difference });
+    await client.send("Emulation.setSmallViewportHeightDifferenceOverride", {
+      difference,
+    });
+    const current = await read();
+    assert.equal(current.start, middle.start);
+    assert.equal(current.travel, middle.travel);
+    assert.equal(current.contact, middle.contact);
+    assert.ok(Math.abs(current.row - middle.row) < 1);
+  }
+  await page.evaluate((y) => scrollBy(0, -y), distance);
+  assert.ok(Math.abs((await read()).row - initial.row) < 1);
+});
+
 test("Back cancels a section jump that is still moving", async (t) => {
   const page = await open(t, "/", { reducedMotion: "no-preference" });
   await page.locator('nav a[href="#contact"]').click();
