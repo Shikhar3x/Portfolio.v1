@@ -1,0 +1,722 @@
+@import "tailwindcss";
+@import "lenis/dist/lenis.css";
+
+@font-face {
+  font-family: OnTop;
+  src: url("/fonts/OnTop-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+:root {
+  --fresh: #4cbb17;
+  --leaf: #48872b;
+  --forest: #39542c;
+  --deep: #293325;
+  --ivory: #f5f4eb;
+  --ink: #171e14;
+  --gutter: clamp(20px, 4.4vw, 110px);
+  --edge: clamp(6px, 0.8vw, 16px);
+}
+body {
+  font-family: var(--font-geist-sans), sans-serif;
+  font-synthesis: none;
+  background: var(--ink);
+  color: var(--ivory);
+  font-size: clamp(16px, 1.28vw, 24px);
+  line-height: 1.35;
+}
+main {
+  padding: 0 var(--edge) var(--edge);
+}
+.card-anchor {
+  height: var(--edge);
+}
+section {
+  position: relative;
+  border-radius: clamp(12px, 1.25vw, 20px);
+  overflow: clip;
+}
+.card-content {
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+  min-height: calc(100svh - 2 * var(--edge));
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(40px, 6vw, 140px);
+  padding: clamp(25px, 3vw, 72px) var(--gutter);
+}
+.top {
+  color: var(--ink);
+}
+.top::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--fresh);
+  transform: scale(var(--backing-scale, 1));
+  transform-origin: center top;
+}
+.top .card-content {
+  gap: clamp(12px, 2.5svh, 32px);
+  padding-block: clamp(18px, 2.1vw, 60px);
+}
+.about {
+  background: var(--leaf);
+}
+.work {
+  background: var(--forest);
+}
+.work .card-content {
+  display: block;
+  padding-bottom: var(--gutter);
+}
+.contact {
+  background: var(--deep);
+}
+a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 0.32em;
+  font-weight: 500;
+}
+a svg {
+  width: 1.15em;
+  height: 1.15em;
+  transition: transform 0.3s;
+}
+a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+a:hover svg {
+  transform: translate(12%, -12%);
+}
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--ivory);
+  outline-offset: 4px;
+}
+.top a:focus-visible {
+  outline-color: var(--ink);
+}
+.brand {
+  overflow-wrap: anywhere;
+  font-size: clamp(25px, 2.25vw, 60px);
+  font-weight: 650;
+  letter-spacing: -0.055em;
+  gap: 0.28em;
+}
+.brand svg {
+  width: 1.12em;
+}
+.brand svg,
+nav,
+.email svg {
+  flex-shrink: 0;
+}
+nav {
+  gap: 3.2vw;
+  letter-spacing: -0.025em;
+}
+.hero-grid {
+  margin-block: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 24%;
+  align-items: center;
+}
+.hero-grid h1 {
+  grid-area: 1 / 1 / 2 / -1;
+  min-width: 0;
+  font-size: min(23cqw, 28svh);
+  line-height: 0.785;
+}
+/* Fit each On Top line to its column using the font's advance widths.
+   All three lines share the same cap height and baseline spacing. */
+h1 .mask-line {
+  --measure: 18.45cqw;
+}
+h1 .mask-line:nth-child(2) {
+  --measure: 11.87cqw;
+}
+h1 .mask-line:last-child {
+  --measure: 10.45cqw;
+}
+h1 .mask-line span {
+  transform: scaleX(tan(atan2(var(--measure), 1em)));
+}
+h1,
+h2,
+article h3 {
+  font-family: OnTop, sans-serif;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+h2 {
+  font-size: clamp(24px, 14.25cqw, 370px);
+  line-height: 0.82;
+}
+.mask-line {
+  display: block;
+  white-space: nowrap;
+  overflow: clip;
+}
+.mask-line span {
+  display: block;
+  transform: scaleX(0.55);
+  transform-origin: left;
+}
+.intro {
+  grid-area: 1 / 2;
+  position: relative;
+  max-width: 15em;
+  font-size: clamp(16px, 1.68cqw, 34px);
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+.intro p + p {
+  margin-top: 0.34em;
+}
+.edge,
+.folio,
+.number,
+.project-note,
+article small {
+  font-weight: 500;
+  font-size: clamp(14px, 1.15vw, 24px);
+}
+.edge a {
+  gap: 0.6em;
+}
+.edge svg {
+  width: 1.4em;
+  height: 1.4em;
+}
+.folio {
+  border-bottom: 1px solid;
+  padding-bottom: 1em;
+}
+.work h2 {
+  font-size: min(12cqw, 18svh, 320px);
+}
+@media (min-width: 500px) {
+  .work-heading {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 24px;
+  }
+  .work .folio {
+    border: 0;
+    padding-bottom: min(1em, 1.8svh);
+  }
+  .project-note {
+    grid-area: 1 / 2;
+    text-align: right;
+  }
+  .work h2 {
+    grid-column: 1 / -1;
+    border-top: 1px solid;
+    padding-block: clamp(10px, 3svh, 64px);
+  }
+}
+article {
+  display: grid;
+  grid-template-columns: 6% minmax(0, 1fr) min(50%, var(--preview-limit, 66svh));
+  column-gap: 3%;
+  align-items: center;
+  border-top: 1px solid;
+  padding-block: clamp(26px, 6svh, 104px);
+}
+/* Keep the first preview in view beneath the two-line heading. */
+article:first-of-type {
+  padding-top: 3.5svh;
+}
+article h3 {
+  font-size: clamp(32px, min(6.4cqw, 11svh), 142px);
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+article h3 a {
+  max-width: 100%;
+  font-weight: inherit;
+}
+article h3 svg {
+  flex-shrink: 0;
+  width: 0.8em;
+}
+article p {
+  max-width: 32ch;
+  margin: 0.8em 0 1.25em;
+  text-wrap: balance;
+}
+.number {
+  align-self: start;
+}
+.preview {
+  position: relative;
+  aspect-ratio: 400/224;
+  overflow: hidden;
+  display: block;
+  width: 100%;
+}
+.preview img {
+  object-fit: cover;
+}
+button.preview {
+  cursor: pointer;
+}
+.study-orbit {
+  background: var(--ivory);
+  color: var(--ink);
+}
+.study-fold {
+  background: var(--fresh);
+  color: var(--deep);
+}
+.study-grid {
+  background: var(--ink);
+  color: var(--fresh);
+}
+.preview svg + svg {
+  position: absolute;
+  right: 4%;
+  bottom: 7%;
+  background: inherit;
+  box-sizing: content-box;
+  padding: 5px;
+  border-radius: 50%;
+}
+.preview :is(circle, path, ellipse) {
+  transition: transform 0.65s cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+.preview ellipse {
+  transform-origin: center;
+}
+.preview circle {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.contact h2,
+.email {
+  max-width: 100%;
+  color: var(--fresh);
+}
+.email {
+  font-size: clamp(24px, 3vw, 76px);
+  overflow-wrap: anywhere;
+}
+footer {
+  border-top: 1px solid;
+  padding-top: 1em;
+}
+@media (max-width: 840px), (max-aspect-ratio: 1/1), (max-height: 490px) {
+  .hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(20px, 4svh, 44px);
+  }
+  .hero-grid h1 {
+    font-size: min(38cqw, 22svh);
+  }
+  h1 .mask-line:nth-child(2) {
+    --measure: 16.52cqw;
+  }
+  .intro {
+    grid-area: 2 / 1;
+    max-width: none;
+    display: grid;
+    grid-template-columns: 36% 60%;
+    gap: 4%;
+    border-top: 1px solid;
+    padding-top: 1em;
+    font-size: clamp(16px, 3cqw, 25px);
+  }
+  .intro p + p {
+    max-width: 24em;
+    margin: 0;
+  }
+}
+@media (max-width: 700px), (max-aspect-ratio: 4/5) {
+  header {
+    flex-wrap: wrap;
+    gap: 6px 16px;
+  }
+  .brand {
+    font-size: clamp(20px, 5.6vw, 38px);
+  }
+  nav {
+    font-size: clamp(14px, 3vw, 22px);
+  }
+  section:not(.top) .card-content {
+    padding-block: 32px;
+  }
+}
+@media (max-width: 499px), (max-aspect-ratio: 1/1) {
+  .work h2 {
+    font-size: min(15.9cqw, 9.4svh, 210px);
+    padding-block: 3.5svh;
+  }
+  article {
+    --project-size: clamp(34px, 12.4cqw, 92px);
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: clamp(16px, 3svh, 36px) 6%;
+    padding-block: clamp(26px, 5.4svh, 72px);
+  }
+  .project-info {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px 1em;
+  }
+  article h3 {
+    font-size: var(--project-size);
+  }
+  article small {
+    grid-area: 1 / 2;
+  }
+  .number {
+    line-height: calc(1.05 * var(--project-size));
+  }
+  article p {
+    grid-column: 1 / -1;
+    margin: 0;
+    max-width: 44ch;
+  }
+  .preview {
+    grid-column: 1 / -1;
+    min-height: min(70cqw, 29svh);
+  }
+}
+@media (max-width: 499px) {
+  .work h2 {
+    padding-block: clamp(24px, 5svh, 72px) clamp(16px, 3svh, 40px);
+  }
+  .project-note {
+    margin-bottom: clamp(14px, 3svh, 40px);
+  }
+}
+@media (min-width: 500px) and (max-height: 520px) {
+  .work h2 {
+    font-size: min(10.5cqw, 16.5svh);
+    padding-block: 2svh;
+  }
+  article {
+    --preview-limit: 63svh;
+    padding-block: 6svh;
+  }
+  article p {
+    margin-block: 0.4em 0.6em;
+  }
+}
+@media (min-aspect-ratio: 5/2) {
+  article {
+    --preview-limit: 60svh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+@media (max-width: 350px) {
+  .brand {
+    font-size: 18px;
+  }
+  header {
+    column-gap: 6px;
+  }
+  nav {
+    gap: 2.5vw;
+  }
+}
+
+.card-travel {
+  display: block;
+}
+:where(html[data-stack="active"]) {
+  main {
+    --lip: clamp(12px, 3.4svh, 36px);
+    --peek: clamp(20px, 4svh, 44px);
+    overflow-anchor: none;
+  }
+  #about,
+  .about {
+    --level: 1;
+  }
+  #work,
+  .work {
+    --level: 2;
+  }
+  #contact,
+  .contact {
+    --level: 3;
+  }
+  .card-anchor,
+  section {
+    --seat: calc(var(--edge) + var(--level, 0) * var(--lip));
+  }
+  .card-travel + .card-anchor {
+    height: var(--seat);
+    margin-top: calc(-1 * (var(--seat) + var(--peek)));
+  }
+  main > section {
+    position: sticky;
+    z-index: var(--level, 0);
+    top: var(--seat);
+    height: calc(100dvh - var(--edge) - var(--seat));
+    transform-origin: center top;
+  }
+  .card-content {
+    min-height: 100%;
+  }
+  section:not(.top) .card-content {
+    /* The exposed edge of the incoming card should be solid color. */
+    padding-top: max(
+      clamp(25px, 3vw, 72px),
+      calc(var(--peek) + var(--edge) + 2px)
+    );
+  }
+  section:not(.contact) .card-content {
+    padding-bottom: max(var(--gutter), calc(var(--peek) + 18px));
+  }
+  section.work .card-content {
+    padding-top: calc(var(--peek) + var(--edge) + 2px);
+  }
+  section.top .card-content {
+    padding-top: max(var(--lip), clamp(18px, 2.1vw, 60px));
+    padding-bottom: calc(var(--peek) + clamp(18px, 2.1vw, 60px));
+  }
+}
+/* About keeps clear of the exposed Work edge, even in short windows. */
+section.about .card-content {
+  gap: clamp(10px, 2.8svh, 40px);
+  padding-top: calc(var(--peek, 3svh) + var(--edge) + 2px);
+  padding-bottom: calc(var(--peek, 0px) + clamp(14px, 4svh, 56px));
+}
+.about .folio,
+.bio h3 {
+  font-weight: 700;
+  font-size: clamp(19px, 1.45cqw, 28px);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+.about .folio {
+  padding-bottom: clamp(8px, 1.9svh, 24px);
+}
+.about h2 {
+  font-size: min(14.9cqw, max(70px, 40svh - 94px), 370px);
+}
+.bio {
+  display: grid;
+  grid-template-columns: 58% 35%;
+  gap: 7%;
+  align-items: end;
+  font-size: clamp(24px, min(2.3cqw, 4.1svh), 44px);
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+}
+.bio > p {
+  max-width: 48ch;
+  text-wrap: balance;
+}
+.bio h3 {
+  margin-bottom: 0.55em;
+}
+.bio ul {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: space-between;
+  gap: 0.22em 0.48em;
+  font-size: clamp(24px, min(2cqw, 3.8svh), 40px);
+}
+@media (max-width: 990px) and (orientation: landscape) {
+  .bio ul {
+    grid-template-columns: repeat(2, auto);
+  }
+}
+@media (orientation: portrait),
+  (max-width: 720px) and (min-height: 521px),
+  (max-width: 559px) {
+  .bio {
+    grid-template-columns: 1fr;
+    gap: clamp(16px, 4.2svh, 64px);
+    font-size: clamp(24px, 4.3cqw, 36px);
+    letter-spacing: -0.01em;
+  }
+  .bio > div {
+    border-top: 1px solid;
+    padding-top: clamp(12px, 2.2svh, 30px);
+  }
+  .bio ul {
+    grid-template-columns: repeat(4, auto);
+    font-size: clamp(24px, 3.5cqw, 32px);
+  }
+}
+@media (max-width: 379px) {
+  .bio ul {
+    font-size: 19px;
+    font-weight: 700;
+  }
+}
+@media (max-width: 359px),
+  (max-height: 620px) and (orientation: portrait),
+  (max-height: 520px) and (max-width: 820px) {
+  .bio,
+  .bio ul {
+    font-size: 19px;
+    font-weight: 700;
+  }
+}
+/* Use a single line when a landscape phone has little vertical space. */
+@media (max-height: 520px) and (min-width: 560px) {
+  .about h2 {
+    display: grid;
+    grid-template-columns: 5em 6.55em;
+    gap: 0.42em;
+    font-size: min(8.15cqw, 20svh);
+    line-height: 0.9;
+  }
+  .bio {
+    grid-template-columns: minmax(0, 1fr) max(35%, 204px);
+    gap: 4%;
+    line-height: 1.24;
+  }
+}
+@media (max-height: 360px) and (min-width: 560px) {
+  .bio {
+    grid-template-columns: minmax(0, 1fr) max(39%, 204px);
+  }
+}
+
+/* Keep the closing card in one view even with browser chrome on a laptop.
+   Let space-between distribute spare height instead of reserving width-based gaps. */
+@media (orientation: landscape) {
+  section.contact .card-content {
+    gap: clamp(6px, 2svh, 32px);
+    padding-top: max(4svh, calc(var(--peek, 20px) + var(--edge) + 2px));
+    padding-bottom: min(3vw, 4svh);
+  }
+  .contact .folio {
+    padding-bottom: min(1em, 2svh);
+  }
+  .contact footer {
+    padding-top: min(1em, 2svh);
+  }
+  .contact h2 {
+    font-size: clamp(24px, min(14.25cqw, calc(36svh - 66px)), 370px);
+  }
+}
+@media print {
+  :where(html[data-stack="active"]) main > section {
+    position: relative;
+    top: auto;
+    height: auto;
+    transform: none !important;
+  }
+  h2 .mask-line span {
+    transform: scaleX(0.55) !important;
+  }
+  article,
+  .bio,
+  h2 {
+    break-inside: avoid;
+  }
+  .card-anchor,
+  .card-travel {
+    display: none;
+  }
+  .card-content {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+  .top::before {
+    transform: none;
+  }
+}
+.social-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35em clamp(20px, 3.4vw, 72px);
+  font-size: clamp(18px, 2vw, 40px);
+  letter-spacing: -0.035em;
+}
+.social-links a:hover {
+  color: var(--fresh);
+}
+@media (max-height: 540px) and (min-aspect-ratio: 3/2) {
+  .top .card-content {
+    padding-block: 8px;
+    gap: 8px;
+  }
+  :where(html[data-stack="active"]) section.top .card-content {
+    padding-top: var(--lip);
+    padding-bottom: calc(var(--peek) + 8px);
+  }
+  .brand {
+    font-size: 21px;
+  }
+  nav {
+    font-size: 14px;
+  }
+}
+
+@media (max-height: 540px) and (orientation: landscape) {
+  .hero-grid {
+    grid-template-columns: 65% 31%;
+    gap: 4%;
+  }
+  .hero-grid h1 {
+    grid-area: 1 / 1;
+    font-size: min(17cqw, 21svh);
+  }
+  h1 .mask-line {
+    --measure: 7.1cqw;
+  }
+  h1 .mask-line:nth-child(2) {
+    --measure: 8.67cqw;
+  }
+  h1 .mask-line:last-child {
+    --measure: 8.24cqw;
+  }
+  .intro {
+    grid-area: 1 / 2;
+    display: block;
+    border: 0;
+    padding: 0;
+    font-size: clamp(14px, 2.1cqw, 19px);
+  }
+  .intro p + p {
+    margin-top: 0.4em;
+  }
+}
+
+/* Let the mobile headline use the font's natural letter widths. */
+@media (max-width: 700px), (max-height: 540px) and (orientation: landscape) {
+  .hero-grid h1 {
+    container-type: inline-size;
+    line-height: 1;
+  }
+  h1 .mask-line {
+    font-size: min(10.2cqw, 60px);
+    line-height: 1.06;
+  }
+  h1 .mask-line span {
+    transform: none;
+  }
+  .intro {
+    display: block;
+    border: 0;
+    padding: 0;
+    max-width: 17em;
+    font-size: 16px;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+  }
+  .intro p + p {
+    margin-top: 0.25em;
+  }
+}
