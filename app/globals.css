@@ -32,9 +32,8 @@ main {
   height: var(--edge);
 }
 section {
-  --radius: clamp(12px, 1.25vw, 20px);
   position: relative;
-  border-radius: var(--radius);
+  border-radius: clamp(12px, 1.25vw, 20px);
   overflow: clip;
 }
 .card-content {
@@ -437,11 +436,13 @@ footer {
 .card-travel {
   display: block;
 }
-/* Updating the clipping boundary shouldn't restyle every SVG in the list. */
-@property --read {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
+@keyframes read-card {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, calc(-1 * var(--travel)), 0);
+  }
 }
 :where(html[data-stack="active"]) {
   main {
@@ -479,6 +480,10 @@ footer {
   .card-content {
     min-height: 100%;
   }
+  .card-content.scroll-linked {
+    animation: read-card auto linear both;
+    animation-timeline: scroll(root block);
+  }
   section:not(.top) .card-content {
     /* The exposed edge of the incoming card should be solid color. */
     padding-top: max(
@@ -487,25 +492,9 @@ footer {
     );
   }
   section:not(.contact) .card-content {
-    padding-bottom: max(var(--gutter), calc(var(--peek) + 18px));
-  }
-  /* Let the entire project list pass through the viewport before it sticks.
-     The spacer reserves its overflow in the document. */
-  main > section.work {
-    --travel: 0px;
-    top: calc(var(--seat) - var(--travel));
-    transform-origin: center var(--travel);
-    overflow: visible;
-    clip-path: inset(
-      var(--read, 0px) 0 calc(-1 * var(--read, 0px) - var(--toolbar-space, 0px))
-        round var(--radius)
+    padding-bottom: calc(
+      max(var(--gutter), var(--peek) + 18px) + var(--toolbar-space, 0px)
     );
-  }
-  section.work::before {
-    content: "";
-    position: absolute;
-    inset: 0 0 calc(-1 * var(--travel));
-    background: var(--forest);
   }
   section.work .card-content {
     padding-top: calc(var(--peek) + var(--edge) + 2px);
@@ -516,13 +505,14 @@ footer {
   }
   @media (pointer: coarse) {
     /* The browser toolbar must not move the start of the project list. */
-    main > :is(.top, .about, .work) {
+    main > :is(.top, .about) {
       height: calc(100svh - var(--edge) - var(--seat));
     }
     /* Fill the revealed area without changing the scroll distance or
        moving the last project when the toolbar returns. */
     section.work {
       --toolbar-space: calc(100dvh - 100svh);
+      margin-bottom: calc(-1 * var(--toolbar-space));
     }
   }
 }
@@ -646,13 +636,6 @@ section.about .card-content {
   }
 }
 @media print {
-  :where(html[data-stack="active"]) main > section.work {
-    top: auto;
-    clip-path: none;
-  }
-  section.work::before {
-    display: none;
-  }
   :where(html[data-stack="active"]) main > section {
     position: relative;
     top: auto;
