@@ -22,7 +22,12 @@ export default function Motion() {
         const smooth = new Lenis({ lerp: 0.1 });
         lenis = smooth;
         const tick = (seconds: number) => smooth.raf(seconds * 1000);
-        smooth.on("scroll", ScrollTrigger.update);
+        // Lenis writes the new scroll position during the animation frame.
+        // Update the card edges before paint instead of waiting for scroll.
+        smooth.on("scroll", () => {
+          if (smooth.isScrolling === "smooth") deck.render();
+          ScrollTrigger.update();
+        });
         gsap.ticker.add(tick);
 
         // A native fragment jump and an animated scroll must not run together.

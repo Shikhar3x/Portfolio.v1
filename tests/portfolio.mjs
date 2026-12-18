@@ -111,6 +111,34 @@ test("deep links reach the start of each card after hydration and resizing", asy
   }
 });
 
+test("project rows follow each scroll frame in both directions", async (t) => {
+  for (const mobile of [false, true]) {
+    const page = await open(t, "/#work", {
+      viewport: mobile ? phone : { width: 1440, height: 900 },
+      isMobile: mobile,
+      hasTouch: mobile,
+      reducedMotion: "no-preference",
+    });
+    await atAnchor(page, "work");
+    const drift = await page.locator("section.work").evaluate(async (card) => {
+      const row = card.querySelector("article:nth-of-type(2)");
+      const start = card.previousElementSibling.offsetTop;
+      const travel = card.nextElementSibling.offsetHeight;
+      const position = () => row.getBoundingClientRect().top + scrollY;
+      const initial = position();
+      let maximum = 0;
+      for (const fraction of [0.05, 0.23, 0.51, 0.79, 0.98, 0.72, 0.35, 0.1]) {
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        scrollTo(0, start + fraction * travel);
+        // A second frame would hide a one-frame lag during continuous motion.
+        maximum = Math.max(maximum, Math.abs(position() - initial));
+      }
+      return maximum;
+    });
+    assert.ok(drift <= 1, `Project movement lagged by ${drift}px`);
+  }
+});
+
 test("mobile browser controls do not shift a project mid-swipe", async (t) => {
   const page = await open(t, "/#work", {
     viewport: { width: 390, height: 775 },
@@ -235,6 +263,7 @@ test("the deck stacks in both directions and hero type stays still", async (t) =
         const end = start + card.nextElementSibling.offsetHeight;
         return [
           [i, start],
+          [i, (start + end) / 2],
           [i, end],
         ];
       });
